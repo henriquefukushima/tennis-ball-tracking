@@ -1,0 +1,121 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[top = 2.5cm, bottom= 2.5cm, left=2cm, right= 2cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.08}        % 1.08 em vez de 1.12
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1.2em}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{booktabs}
+% --- títulos mais compactos ---
+\usepackage{titlesec}
+
+% Formato (tamanho e estilo) dos títulos
+\titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.8em}{}
+
+% Espaços: {esq}{antes}{depois}
+\titlespacing*{\section}{0pt}{0.6ex plus .2ex minus .2ex}{0.4ex}
+\titlespacing*{\subsection}{0pt}{0.4ex plus .2ex minus .2ex}{0.3ex}
+\usepackage{titling}
+
+% reduz espaço acima/abaixo do título
+\setlength{\droptitle}{-1.2em} % sobe o bloco
+\pretitle{\begin{center}\large\bfseries\vspace{-0.5em}}
+\posttitle{\par\end{center}\vspace{-0.8em}}
+
+% autor e data menores + menos espaço
+\preauthor{\begin{center}\normalsize}
+\postauthor{\par\end{center}\vspace{-0.8em}}
+\predate{\begin{center}\normalsize}
+\postdate{\par\end{center}\vspace{-1.0em}}
+% --- floats mais compactos ---
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}  % espaço entre figura e texto
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}      % espaço entre floats
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}     % figura no meio do texto
+% TÍTULOS MAIS COMPACTOS AINDA
+\titleformat{\section}{\normalsize\bfseries}{\thesection}{0.4em}{}
+\titleformat{\subsection}{\small\bfseries}{\thesubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{0.4ex plus .2ex minus .1ex}{0.2ex}
+\titlespacing*{\subsection}{0pt}{0.3ex plus .2ex minus .1ex}{0.2ex}
+% CAPTIONS COMPACTAS
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, skip=3pt, belowskip=0pt}
+\captionsetup[subfigure]{font=footnotesize, skip=2pt}
+
+% FLOTS COMPACTOS
+\setlength{\textfloatsep}{6pt plus 1pt minus 1pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+% CABEÇALHO (maketitle) SUPER ENXUTO
+\usepackage{titling}
+\setlength{\droptitle}{-3.2em}
+\pretitle{\begin{center}\normalsize\bfseries\vspace{-0.6em}}
+\posttitle{\par\end{center}\vspace{-1.2em}}
+\preauthor{\begin{center}\small}
+\postauthor{\par\end{center}\vspace{-1.4em}}
+\predate{}\postdate{}\date{}
+% --- legendas mais próximas ---
+\usepackage{caption}
+\captionsetup{skip=4pt} % espaço entre figura e legenda
+\usepackage{abstract}
+\renewcommand{\abstractnamefont}{\normalsize\bfseries}
+\renewcommand{\abstracttextfont}{\small}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amsfonts, amssymb, mathtools}
+\usepackage[makeroom]{cancel}
+\usepackage{enumitem}
+\usepackage[brazilian]{babel}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{placeins}
+\usepackage{indentfirst}
+\usepackage{color}
+\usepackage{hyperref}
+\usepackage{array}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdfpagemode=FullScreen,
+    }
+
+\title{MAC5921 - Tarefa 4 - Reprodução da TrackNet}
+\author{Henrique  Abe Fukushima (NUSP:13682465)}
+\usepackage{titling}
+
+% puxa o bloco do título pra cima
+\setlength{\droptitle}{-2em}
+
+% título menor e colado no autor
+\pretitle{\begin{center}\large\bfseries\vspace{-0em}}
+\posttitle{\par\end{center}\vspace{-2em}}
+
+% autor logo abaixo do título, bem próximo
+\preauthor{\begin{center}\normalsize}
+\postauthor{\par\end{center}\vspace{-1em}}
+
+% remove a data (e o espaço que ela ocuparia)
+\predate{}\postdate{}
+\date{}
+\begin{document}
+
+\maketitle
+
+% ...
+\begin{abstract}
+    
+Este trabalho apresenta a reprodução do modelo \textit{TrackNet} em \textit{PyTorch}, utilizando um conjunto de dados não oficial disponibilizado no Kaggle para o rastreamento da bola de tênis em vídeos. O modelo foi treinado por 30 épocas (com 200 iterações por época) devido a limitações de tempo e memória no hardware disponível (um notebook Acer Nitro 5, 32~GB RAM, 16 núcleos). Estima-se que seriam necessárias aproximadamente 70 épocas para que o modelo visse todo o conjunto de treinamento ao menos uma vez. Ao avaliar o modelo reproduzido, obteve-se uma precisão de \textbf{99,9\%}, porém com \textit{recall} de apenas \textbf{35,7\%}, resultando em um F1-score de \textbf{52,5\%}. O erro médio na localização da bola foi de cerca de 2,47~px. Em outras palavras, quando o modelo consegue detectar a bola, a posição prevista é extremamente precisa; contudo, o modelo deixa de detectar a maioria das ocorrências da bola. Conclui-se que a reprodução atingiu altíssima precisão de detecção, porém com \textit{recall} limitada, possivelmente devido ao treinamento incompleto. São discutidos os motivos desse desempenho e apontadas sugestões de melhorias, incluindo a necessidade de mais épocas de treino para aumentar o \textit{recall}.
+
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/implementation}
+\input{sections/results}
+\input{sections/conclusion}
+
+\nocite* 
+\bibliography{mybib}
+\bibliographystyle{plain}
+\end{document}

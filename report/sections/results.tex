@@ -1,0 +1,45 @@
+\section{Resultados e Discussão}
+
+O modelo treinado foi avaliado no conjunto de teste, obtendo métricas de desempenho que refletem um comportamento ambíguo: altíssima precisão nas detecções realizadas, porém baixa abrangência nas detecções totais. Especificamente, a precisão atingiu \textbf{99,9\%}, ao passo que o recall ficou em apenas \textbf{35,7\%}, resultando em um F1-score final de \textbf{52,5\%} (em um total de 5.547 amostras avaliadas). Além disso, o erro médio de posicionamento da bola foi de aproximadamente 2,47~pixels. Em termos absolutos, no teste o modelo acertou 1935 detecções verdadeiras da bola e cometeu somente 1 falso positivo, porém deixou de identificar 3492 ocorrências reais da bola (falsos negativos). Essas métricas indicam que o modelo raramente sinaliza a bola de forma incorreta (precisão quase perfeita, com praticamente nenhuma detecção falsa), porém deixa de detectar a bola na maioria das ocasiões (recall baixa).
+
+A principal razão para o baixo recall parece ser o treinamento incompleto do modelo. Como mencionado, devido a restrições de recursos o treinamento cobriu apenas parte do conjunto de dados – estima-se que seriam necessárias cerca de 70 épocas para o modelo ver todas as amostras de treino. Com menos da metade das épocas ideais, a rede possivelmente não teve oportunidade de generalizar adequadamente para detectar a bola em todas as situações, especialmente nos \textit{frames} em que a bola aparece muito pequena, borrada ou temporariamente oculta. Além disso, a própria estratégia de detecção do TrackNet baseia-se em produzir um mapa de calor e aplicar um limiar para decidir a presença da bola. Um limiar de detecção alto pode ter contribuído para a alta precisão em detrimento do recall: o modelo só reporta a bola quando está muito seguro (confiança alta no mapa de calor), ignorando casos mais incertos. Com ajuste desse limiar ou, principalmente, com mais dados de treinamento, seria possível buscar um equilíbrio melhor entre precisão e recall.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.75\textwidth]{midia/training_loss_curve.png}
+    \caption{Evolução da função de perda durante o treinamento ao longo de 30 épocas. Observa-se que a perda decresce continuamente (de aproximadamente 0,027 para 0,015), sem indícios claros de convergência, sugerindo que mais épocas de treino poderiam melhorar ainda mais o desempenho do modelo.}
+    \label{fig:loss}
+\end{figure}
+
+A Figura~\ref{fig:loss} ilustra a curva de perda de treinamento do modelo. Nota-se uma redução consistente do erro à medida que aumentam as épocas, sem que a curva tenha se estabilizado até a 30ª época. Isso corrobora a hipótese de que o modelo não foi treinado até a convergência; é provável que, com mais iterações de treinamento, a perda continue caindo e o modelo melhore sua capacidade de detectar a bola (aumentando o \textit{recall}, enquanto mantendo a alta precisão).
+
+\begin{figure}[htb]
+    \centering
+    \subfloat[Frame 0]{\includegraphics[width=0.45\textwidth]{midia/visualization_sample_0.png}}\hfill
+    \subfloat[Frame 462]{\includegraphics[width=0.45\textwidth]{midia/visualization_sample_462.png}}\\
+    \subfloat[Frame 2773]{\includegraphics[width=0.45\textwidth]{midia/visualization_sample_2773.png}}\hfill
+    \subfloat[Frame 4160]{\includegraphics[width=0.45\textwidth]{midia/visualization_sample_4160.png}}
+    \caption{Exemplos de predições da posição da bola de tênis pelo modelo TrackNet reproduzido. Em cada imagem, o marcador indica a posição prevista da bola pelo modelo, enquanto um marcador distinto (de outra cor) indica a posição real da bola anotada no \textit{ground truth}. Observa-se que, nos exemplos mostrados, o modelo consegue localizar corretamente a bola quando ela está visível e distinguível do fundo, apresentando erro de poucos pixels na posição (coerente com o erro médio de 2,47~px).}
+    \label{fig:predictions}
+\end{figure}
+
+Também foram gerados resultados visuais para inspecionar a qualidade das detecções. A Figura~\ref{fig:predictions} apresenta quatro exemplos de frames de teste com as predições do modelo. Nas imagens, o frame e mapa de calor de cima correspondem ao \textit{groundtruth}, enquanto os de baixo correspondem ao mapa de calor gerado e o frame com a predição. Pelos exemplos (b) e (d) da Figura~\ref{fig:predictions}, nota-se que o modelo foi capaz de identificar corretamente a bola em situações em que ela está claramente visível, com a marcação praticamente coincidindo com a bola real. Já em casos mais desafiadores, como quando a bola está muito rápida, pequena ou parcialmente encoberta (situações não explicitamente ilustradas nas figuras), o modelo frequentemente deixa de detectar a bola – o que condiz com a baixa \textit{recall} observada. Em contrapartida, mesmo nessas circunstâncias difíceis, quando o modelo consegue acusar a presença da bola, a localização fornecida tende a ser muito precisa, confirmando o baixo erro médio de poucos pixels.
+
+\begin{table}[ht]
+    \centering
+    \caption{Comparação de Métricas do artigo com o modelo desenvolvido}
+    \label{tab:tracknet-comparison}
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Model} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} \\
+        \midrule
+        TrackNet Model I    & 95.7\% & 89.6\% & 92.5\% \\
+        TrackNet Model II   & 99.8\% & 96.6\% & 98.2\% \\
+        TrackNet Model II'  & 99.7\% & 97.3\% & 98.5\% \\
+        Reproduced Model    & 99.9\% & 35.7\% & 52.5\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+Comparando com os resultados reportados na literatura para o TrackNet original, o desempenho da nossa reprodução ainda fica bem menor do que do esperado. O estudo original alcançou \textit{recall} próxima de 97\% e F1 em torno de 98\% em condições similares, valores significativamente superiores aos obtidos aqui. Essa diferença deve-se principalmente ao treinamento limitado realizado nesta reprodução, bem como a possíveis diferenças no conjunto de dados (o dataset oficial utilizado pelo TrackNet original pode conter mais variações e um volume maior de exemplos anotados). Apesar disso, nossos experimentos confirmam a viabilidade da arquitetura TrackNet e sua capacidade de atingir alta precisão de detecção; a melhora da \textit{recall} depende claramente de um treinamento mais prolongado e abrangente, conforme discutido.

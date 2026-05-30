@@ -1,0 +1,12 @@
+names:
+- tennis ball
+nc: 1
+roboflow:
+  license: CC BY 4.0
+  project: tennis-ball-detection-jdfam
+  url: https://universe.roboflow.com/henrique-fukushima-mph0l/tennis-ball-detection-jdfam/dataset/1
+  version: 1
+  workspace: henrique-fukushima-mph0l
+test: ../test/images
+train: tennis-ball-detection-1/train/images
+val: tennis-ball-detection-1/valid/images

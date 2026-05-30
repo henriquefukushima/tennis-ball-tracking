@@ -1,0 +1,23 @@
+task: detect
+model: yolov5s.pt
+data: /content/tennis-ball-detection-1/data.yaml
+
+epochs: 60
+batch: 16
+imgsz: 640
+patience: 15
+
+lr0: 0.002
+momentum: 0.95
+weight_decay: 0.0003
+
+hsv_s: 0.8
+hsv_v: 0.6
+translate: 0.2
+scale: 0.5
+fliplr: 0.5
+mosaic: 1.0
+
+name: yolov5s-tuned
+project: runs/tennis
+device: 0

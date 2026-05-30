@@ -1,0 +1,12 @@
+task: detect
+model: yolov5s.pt
+data: /content/tennis-ball-detection-1/data.yaml
+
+epochs: 50
+batch: 16
+imgsz: 640
+patience: 15
+
+name: yolov5s-50ep
+project: runs/tennis
+device: 0

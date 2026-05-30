@@ -1,0 +1,47 @@
+# Secrets
+.env
+kaggle.json
+**/.env
+**/kaggle.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+**/.venv/
+**/venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+
+# TrackNet dataset (281 MB — download from Kaggle, see README)
+tarefa4-tracknet-reproduction/data/raw/*.zip
+tarefa4-tracknet-reproduction/data/raw/tracknet-tennis/
+tarefa4-tracknet-reproduction/data/processed/
+
+# Training artifacts
+runs/
+**/runs/
+*.pt
+*.pth
+wandb/
+
+# LaTeX build artifacts
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.bbl
+report/*.blg
+report/*.synctex.gz
+report/*.fls
+report/*.fdb_latexmk
+report/main.pdf
+
+# Editor
+.vscode/
+.idea/

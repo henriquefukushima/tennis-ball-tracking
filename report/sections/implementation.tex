@@ -1,0 +1,107 @@
+\section{Implementação}
+
+\subsection{Dataset}
+
+Para a reprodução da TrackNet utilizamos o conjunto de dados público e não oficial disponibilizado no Kaggle\cite{konglevoll2022tracknettennis}, contendo registros de partidas de tênis previamente anotados \textit{frame} a \textit{frame}. Após a inspeção inicial da estrutura do diretório, verificamos que o dataset é composto por um total de \textbf{10 jogos} e \textbf{95 clips}, totalizando \textbf{19\,835 frames}.
+
+Cada frame possui um rótulo associado indicando a posição da bola e a classe de visibilidade (\textit{Visibility Class}, VC), que descreve o quão claramente a bola aparece na imagem. A distribuição observada das classes de visibilidade é apresentada a seguir:
+
+\begin{itemize}
+    \item \textbf{VC = 0}: 729 frames (3,7\%) --- bola ausente do quadro.
+    \item \textbf{VC = 1}: 17\,632 frames (88,9\%) --- bola claramente visível.
+    \item \textbf{VC = 2}: 1\,392 frames (7,0\%) --- bola visível, porém difícil de distinguir (blur ou baixa resolução).
+    \item \textbf{VC = 3}: 82 frames (0,4\%) --- bola presente, mas ocluída por jogadores ou outros elementos.
+\end{itemize}
+
+As imagens brutas apresentam resolução original de \textbf{1280$\times$720 pixels} e contêm 3 canais de cor (RGB). Essa resolução é posteriormente reduzida para \textbf{640$\times$360} durante o pré-processamento, seguindo a abordagem proposta no trabalho original da TrackNet, com o objetivo de reduzir o custo computacional mantendo a estrutura visual necessária para o rastreamento da bola.
+
+
+
+\vspace{0.5em}
+\subsection{Modelo}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=10cm]{midia/tracknet.png}
+    \caption{Arquitetura da TrackNet. Fonte: \cite{huang2019tracknet}}
+    \label{fig:placeholder}
+\end{figure}
+O modelo implementado em PyTorch corresponde à arquitetura TrackNet, proposta originalmente para o rastreamento de bolas de tênis em vídeos de alta velocidade. A abordagem baseia-se em um esquema \textit{encoder–decoder} totalmente convolucional, inspirado na VGG16 para extração de \textit{features} e em uma arquitetura de deconvolução para a reconstrução espacial da saída.
+
+\subsubsection*{Entrada do Modelo}
+
+Cada amostra é composta por três frames consecutivos do vídeo: $(I_{t-1}, I_{t}, I_{t+1})$.  
+Após o pré-processamento, cada imagem é redimensionada para $640 \times 360$ e normalizada no intervalo $[0,1]$.  
+Os três frames são empilhados ao longo do eixo de canais, totalizando uma entrada de dimensão:
+
+\[
+X \in \mathbb{R}^{9 \times 360 \times 640},
+\]
+
+onde 9 representa três imagens RGB concatenadas.
+
+\subsubsection*{Arquitetura Encoder}
+
+O encoder segue a estrutura convolucional da VGG16, porém utilizando apenas as primeiras camadas.  
+São utilizados três blocos com convoluções $3\times 3$ seguidas de funções de ativação ReLU e \textit{batch normalization}, intercalados por camadas de \textit{max pooling} com fator $2$, reduzindo progressivamente a resolução espacial:
+
+\[
+(360 \times 640)
+\;\rightarrow\;
+(180 \times 320)
+\;\rightarrow\;
+(90 \times 160)
+\;\rightarrow\;
+(45 \times 80).
+\]
+
+Um quarto bloco convolucional opera na menor escala, aumentando a profundidade das representações para 512 canais.
+
+\subsubsection*{Arquitetura Decoder}
+
+O decoder reconstrói o mapa de calor (\textit{heatmap}) em resolução total utilizando camadas de \textit{upsampling} (fator 2) seguidas de convoluções $3\times 3$.  
+A cada etapa, a representação é expandida até que alcance novamente a resolução original:
+
+\[
+(45 \times 80)
+\;\rightarrow\;
+(90 \times 160)
+\;\rightarrow\;
+(180 \times 320)
+\;\rightarrow\;
+(360 \times 640).
+\]
+
+Ao final do decoder, utiliza-se uma convolução $1\times 1$ para gerar a saída com 256 canais:
+
+\[
+\text{Output} \in \mathbb{R}^{256 \times 360 \times 640}.
+\]
+
+Esses 256 canais representam as intensidades possíveis (0 a 255) de cada pixel do mapa de calor, configurando o problema como uma classificação por pixel.
+
+\subsubsection*{\textit{Heatmap} e Função de Perda}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=8cm]{midia/heatmap.png}
+    \caption{Heatmap Gaussiano da detecção. Fonte: \cite{huang2019tracknet}}
+    \label{fig:placeholder}
+\end{figure}
+
+Cada pixel é tratado como uma variável categórica com 256 classes.  
+O modelo é treinado para aproximar um mapa de calor (\textit{heatmap}) Gaussiano centrado na posição anotada da bola. Assim, a função de perda utilizada é a \textbf{CrossEntropy Loss}, aplicada por pixel:
+
+\[
+\mathcal{L} = \text{CE}( \text{logits}_{i,j}, \text{heatmap}_{i,j} ).
+\]
+
+Dessa forma, o modelo aprenda não apenas a localização exata do centro da bola, mas também a distribuição espacial ao seu redor.
+
+\subsubsection*{Treinamento}
+
+O otimizador empregado é o \textbf{Adadelta} com taxa de aprendizado inicial igual a 1.0, conforme a implementação original.  
+O treinamento é realizado com tamanho de \textit{batch} igual a 1, devido ao elevado custo de memória associado às entradas multiframe e à saída densa em resolução integral.  
+O modelo é monitorado pela perda média por época, e checkpoints são salvos sempre que a perda mínima é atingida.
+
+
